@@ -1,0 +1,91 @@
+{
+  "name": "muse-bridge",
+  "version": "0.1.0",
+  "apiVersion": 7,
+  "permissions": [
+    "db",
+    "proactive",
+    "net"
+  ],
+  "depends": {},
+  "conflicts": [],
+  "commands": [],
+  "regex": [],
+  "events": [
+    {
+      "event": [
+        "qq.c2c.message"
+      ]
+    },
+    {
+      "event": [
+        "qq.group.at_message"
+      ]
+    },
+    {
+      "event": [
+        "qq.group.message"
+      ]
+    }
+  ],
+  "buttons": [],
+  "cron": [
+    {
+      "name": "cleanup",
+      "cron": "17 3 * * *"
+    }
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/pending/count"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reply"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ack"
+    },
+    {
+      "method": "POST",
+      "path": "/api/send"
+    }
+  ],
+  "hasMiddleware": false,
+  "services": [],
+  "durableObjects": [],
+  "displayName": "Muse 桥接",
+  "description": "私聊与群 @ 消息入队，外部 Agent（Muse）经 HTTP 接口取消息并回消息",
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "bridgeToken": {
+        "type": "string",
+        "title": "桥接 Token",
+        "writeOnly": true,
+        "description": "外部 Agent 调用接口的 Bearer token，自己生成一串长随机字符串填进来；留空则只认面板令牌"
+      },
+      "publicCount": {
+        "type": "boolean",
+        "title": "公开待处理计数",
+        "default": true
+      },
+      "groupAtOnly": {
+        "type": "boolean",
+        "title": "群消息只收 @ 我的",
+        "default": true
+      }
+    }
+  },
+  "defaultConfig": {
+    "bridgeToken": "",
+    "publicCount": true,
+    "groupAtOnly": true
+  }
+}

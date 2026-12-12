@@ -1,0 +1,1 @@
+{"compilerOptions":{"isolatedModules":true,"lib":["ESNext"],"module":"ESNext","moduleResolution":"Bundler","noEmit":true,"noUncheckedIndexedAccess":true,"skipLibCheck":true,"strict":true,"target":"ESNext","types":["@cloudflare/workers-types"],"verbatimModuleSyntax":true},"include":["src"]}
