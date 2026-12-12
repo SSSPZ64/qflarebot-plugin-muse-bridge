@@ -5,7 +5,7 @@
 // 本插件不调用任何 LLM；大脑在外部。代码里不含任何密钥：
 // 鉴权 token 由面板插件配置（writeOnly）注入，或用面板细粒度 API 令牌走 auth:'admin' 通道。
 
-import { definePlugin, qqAt } from '@qqbot/sdk'
+import { definePlugin } from '@qqbot/sdk'
 import type { PluginContext, RouteInput, Session } from '@qqbot/sdk'
 
 interface Config {
@@ -154,6 +154,15 @@ function authorized(input: RouteInput<Config>): boolean {
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
+}
+
+// <qqbot-at-user id="..."/> 艾特标记只在 markdown 消息里生效，
+// 纯文本发送会被 QQ 原样显示（2026-12-12 实测）。含标记时改走 markdown，
+// 并带一份去掉标记的纯文本作 markdown 被拒时的降级兜底。
+const AT_USER_RE = /<qqbot-at-user\s+id="[^"]+"\s*\/>/
+function outgoing(text: string): string | { markdown: { content: string }; text: string } {
+  if (!AT_USER_RE.test(text)) return text
+  return { markdown: { content: text }, text: text.replace(/<qqbot-at-user\s+id="[^"]+"\s*\/>\s*/g, '') }
 }
 
 function chunkText(text: string): string[] {
@@ -358,7 +367,7 @@ export default definePlugin<Config>({
           const text = chunks[i]!
           let result
           if (inWindow && row.message_id && i < MAX_PASSIVE_CHUNKS) {
-            result = await ctx.api.sendMessage(target, text, {
+            result = await ctx.api.sendMessage(target, outgoing(text), {
               messageId: row.message_id,
               msgSeq: row.reply_count + i + 1,
             })
@@ -366,8 +375,8 @@ export default definePlugin<Config>({
           }
           if (!result?.ok) {
             // 主动兜底：群里 @ 提问者，免得不知道回谁（需群主开主动发言）
-            const prefix = row.scene === 'group' && i === 0 ? `${qqAt(row.user_id)} ` : ''
-            result = await ctx.api.sendMessage(target, prefix + text)
+            const prefix = row.scene === 'group' && i === 0 ? `<qqbot-at-user id="${row.user_id}" /> ` : ''
+            result = await ctx.api.sendMessage(target, outgoing(prefix + text))
             if (result.ok && mode !== 'passive') mode = 'proactive'
           }
           if (!result.ok) {
@@ -417,7 +426,7 @@ export default definePlugin<Config>({
         for (const text of chunkText(body.text)) {
           const result = await input.ctx.api.sendMessage(
             { scene: body.scene, id: body.targetId },
-            text,
+            outgoing(text),
           )
           if (!result.ok) {
             lastError = result.error ?? `status ${result.status}`
