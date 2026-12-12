@@ -113,8 +113,13 @@ async function storeContext(ctx: PluginContext<Config>, session: Session, conten
 }
 
 async function enqueue(ctx: PluginContext<Config>, session: Session) {
-  const content = (session.displayContent ?? session.content ?? '').trim()
-  if (!content && !(session.attachments?.length)) return
+  let content = (session.displayContent ?? session.content ?? '').trim()
+  if (!content && !(session.attachments?.length)) {
+    // 空 @（只 @ 机器人没说话）也入队，让 Muse 结合上文自然回应；
+    // 非 @ 的空消息仍过滤。
+    if (!session.atMe) return
+    content = '（只 @ 了你，没说话）'
+  }
   await ensureTable(ctx)
   if (session.scene === 'group') {
     // 群消息一律静默存上文（含 @ 别人的，@ 我的也存，后续 @ 时能接上）；
