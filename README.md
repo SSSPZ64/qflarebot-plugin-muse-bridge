@@ -2,7 +2,9 @@
 
 QFlareBot 插件：把 QQ 私聊与群 @ 消息排队进 D1，暴露 HTTP 接口供外部 Agent（Muse 本体）取消息、回消息。插件不调用任何 LLM，大脑在外部；没消息时零唤醒、零 token。
 
-已用官方 `@qqbot/plugin-cli` 构建验证（`npm run sync` 通过，`tsc --noEmit` 通过，2026-12-12）。
+0.2.0 起群聊非 @ 消息静默存入上下文表（不入队、不唤醒），`GET /api/messages` 返回群 @ 消息时附带 `context`（该群最近上文，默认 30 条，`contextLimit` 可调，`storeContext` 可关）。上下文保留 7 天、每群最多 200 条，cron 每日清理。
+
+0.1.0 已用官方 `@qqbot/plugin-cli` 构建验证（`npm run sync` 通过，`tsc --noEmit` 通过，2026-12-12）；0.2.0 本地仅做 TS 语法检查，正式构建验证待推仓后由面板构建确认。
 
 ## 接口（挂在 https://qqbot.spz.loc.cc/p/muse-bridge 下）
 
@@ -25,7 +27,7 @@ QFlareBot 安装插件只认公开 GitHub 仓库（匿名读 manifest + 匿名�
 1. 在用户 GitHub 建公开仓库 `qflarebot-plugin-muse-bridge`，把本目录文件推上去（`src/index.ts`、`package.json`、`tsconfig.json`、`manifest.json`、本 README）。代码里没有任何密钥，公开无妨。
 2. 面板 https://qqbot.spz.loc.cc → 插件 → 安装插件，粘贴仓库链接，预检确认后安装，等构建上线（几分钟）。
 3. 面板 → 插件 → Muse 桥接 → 配置：填 `bridgeToken`（自己生成长随机串；同一串之后存 Muse Secure Vault 给自定义连接器用，不进聊天、不进代码）。`groupAtOnly` 保持开，`publicCount` 按唤醒方案决定。
-4. 群里用：机器人拉进用户是群主的群，手机 QQ 里开「机器人主动在群聊内发言」（超时兜底用）；消息范围保持「只 @ 机器人」即可。
+4. 群里用：机器人拉进用户是群主的群，手机 QQ 里开「机器人主动在群聊内发言」（超时兜底用）；想要上文上下文，群主还要在 QQ 群设置里把机器人消息范围开为「全部消息」，否则非 @ 消息根本不会推到 Worker、存不下上文。
 5. 验证：QQ 私聊机器人发一条 → `GET /api/pending/count` 应为 1 → 带 token `GET /api/messages` 取到 → `POST /api/reply` 回一条，QQ 里应收到。
 
 更新插件：推新 commit 后面板「检查全部更新」→ 更新选中（安装钉 commit，不自动跟随）。

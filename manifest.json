@@ -1,6 +1,6 @@
 {
   "name": "muse-bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "apiVersion": 7,
   "permissions": [
     "db",
@@ -79,13 +79,28 @@
       "groupAtOnly": {
         "type": "boolean",
         "title": "群消息只收 @ 我的",
-        "default": true
+        "default": true,
+        "description": "开：非 @ 群消息只静默存上文不入队；关：全量群消息都入队（烧 token，慎开）"
+      },
+      "storeContext": {
+        "type": "boolean",
+        "title": "静默保存群聊上文",
+        "default": true,
+        "description": "群消息存入上下文表，@ 机器人时把最近上文一起给外部 Agent；需群主在 QQ 群设置里把机器人消息范围开为全部"
+      },
+      "contextLimit": {
+        "type": "number",
+        "title": "@ 时附带上文条数",
+        "default": 30,
+        "description": "取消息时每条群 @ 附带该群最近多少条上文（0 表示不带，上限 100）"
       }
     }
   },
   "defaultConfig": {
     "bridgeToken": "",
     "publicCount": true,
-    "groupAtOnly": true
+    "groupAtOnly": true,
+    "storeContext": true,
+    "contextLimit": 30
   }
 }

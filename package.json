@@ -1,1 +1,21 @@
-{"description":"QQ 私聊与群 @ 消息入队，外部 Agent（Muse）经 HTTP 接口取消息并回消息","devDependencies":{"@cloudflare/workers-types":"^4.20260702.1","@qqbot/plugin-cli":"file:../QFlareBot/packages/plugin-cli","@qqbot/sdk":"file:../QFlareBot/packages/sdk","typescript":"^5.9.0"},"keywords":["qflarebot-plugin"],"license":"MIT","name":"qflarebot-plugin-muse-bridge","scripts":{"build":"qqbot-plugin build","sync":"qqbot-plugin build && node -e \"require('node:fs').copyFileSync('dist/manifest.json','manifest.json')\"","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}
+{
+  "description": "QQ 私聊与群 @ 消息入队，外部 Agent（Muse）经 HTTP 接口取消息并回消息",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@qqbot/plugin-cli": "file:../QFlareBot/packages/plugin-cli",
+    "@qqbot/sdk": "file:../QFlareBot/packages/sdk",
+    "typescript": "^5.9.0"
+  },
+  "keywords": [
+    "qflarebot-plugin"
+  ],
+  "license": "MIT",
+  "name": "qflarebot-plugin-muse-bridge",
+  "scripts": {
+    "build": "qqbot-plugin build",
+    "sync": "qqbot-plugin build && node -e \"require('node:fs').copyFileSync('dist/manifest.json','manifest.json')\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}
